@@ -1,22 +1,29 @@
 # Club Zegucom Landing
 
-Landing en un solo HTML para presentar Club ZG y un minijuego simple de ZUMI.
+Landing estatica para Club ZG con un minijuego de ZUMI.
 
-## Archivos
+## Listo para Vercel
 
-- `club-zegucom-propuesta.html`: página completa, estilos y juego.
-- `src/img/cb_logo.png`: logo/escudo usado por la landing, si se mantiene esa ruta.
-- Las imágenes de marcas y secciones se cargan desde `zegucom.com.mx`.
+Subir esta carpeta completa a Vercel.
 
-## Cómo abrirlo
+Vercel debe tomar `index.html` como entrada principal. No necesita build ni dependencias.
 
-Abrir `club-zegucom-propuesta.html` directo en el navegador.
+Archivos importantes:
 
-Si algo no carga por rutas locales, levantar una vista rápida con cualquier servidor estático, por ejemplo:
+- `index.html`: version lista para publicar.
+- `club-zegucom-propuesta.html`: copia de trabajo con el mismo contenido.
+- `src/img/cb_logo.png`: logo local usado en la pagina.
+- `vercel.json`: configuracion minima para URLs limpias.
 
-```bash
-npx serve .
-```
+## Antes de publicar
+
+Revisar que exista:
+
+- `index.html`
+- `vercel.json`
+- carpeta `src/img`
+
+Tambien revisar que las imagenes externas de `zegucom.com.mx` carguen bien.
 
 ## Juego
 
@@ -25,7 +32,7 @@ Controles en PC:
 - Flechas o `A/D` para moverte.
 - Espacio o flecha arriba para saltar.
 
-En móvil/tablet aparecen controles táctiles dentro del juego y botón de pantalla completa.
+En movil/tablet aparecen controles tactiles dentro del juego y boton de pantalla completa.
 
 Al morir se reinicia el intento:
 
@@ -35,7 +42,9 @@ Al morir se reinicia el intento:
 
 ## Sprites
 
-El sprite sheet está embebido en el HTML. La cuadrícula actual usa:
+El sprite sheet esta embebido en el HTML.
+
+La cuadricula actual usa:
 
 - 4 columnas
 - 6 filas
@@ -46,16 +55,16 @@ El sprite sheet está embebido en el HTML. La cuadrícula actual usa:
 - fila 5: correr derecha
 - fila 6: correr izquierda
 
-Si se cambia el sprite, debe respetar esa misma distribución o ajustar `spriteGrid` en el script.
+Si se cambia el sprite, mantener esa distribucion o ajustar `spriteGrid` dentro del script.
 
-## Para editar
+## Editar rapido
 
-Lo más probable que se cambie seguido:
+Todo vive en el HTML:
 
-- textos de beneficios
-- precios de membresías
-- links de marcas
-- imagen de capacitaciones
-- posiciones de monedas, plataformas y peligros del nivel
-
-Todo eso está dentro del mismo HTML.
+- beneficios
+- membresias
+- marcas
+- imagenes
+- monedas
+- plataformas
+- peligros del nivel
