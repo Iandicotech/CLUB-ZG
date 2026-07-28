@@ -34,10 +34,18 @@ Controles en PC:
 
 En movil/tablet aparecen controles tactiles dentro del juego y boton de pantalla completa.
 
-Al morir se reinicia el intento:
+El juego tiene 4 niveles largos. En cada nivel hay que recoger todas las monedas y llegar a la meta para desbloquear un beneficio. El boton del beneficio avanza al siguiente nivel.
+
+Ambientes del juego:
+
+- nivel 1: dia
+- nivel 2: noche
+- nivel 3: cueva
+- nivel 4: lava
+
+Al morir se reinicia el intento del nivel actual:
 
 - monedas a `0/4`
-- beneficios bloqueados
 - ZUMI vuelve al inicio
 
 ## Sprites

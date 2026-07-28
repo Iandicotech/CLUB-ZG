@@ -1984,7 +1984,7 @@ El área de soporte se encuentra lista para potenciar tu experiencia gamer, ayud
       const spriteSheet = document.getElementById("zumiSpriteSheet");
       const spriteGrid = { columns: 4, rows: 6, idleLeft: 0, idleRight: 1, jumpRight: 2, jumpLeft: 3, runRight: 4, runLeft: 5 };
 
-      const level = {
+      const baseLevel = {
         width: 7600,
         height: 480,
         startX: 64,
@@ -2018,23 +2018,146 @@ El área de soporte se encuentra lista para potenciar tu experiencia gamer, ayud
         ]
       };
 
+      const levelVariants = [
+        {
+          name: "1-1",
+          theme: "day",
+          width: 4200,
+          hazards: [
+            { x: 686, y: 360, w: 34, h: 30, type: "spike" }, { x: 1220, y: 358, w: 44, h: 32, type: "enemy" },
+            { x: 1710, y: 360, w: 34, h: 30, type: "spike" }, { x: 2630, y: 358, w: 44, h: 32, type: "enemy" },
+            { x: 3480, y: 360, w: 34, h: 30, type: "spike" }, { x: 3860, y: 246, w: 34, h: 30, type: "spike" }
+          ],
+          coins: [
+            { x: 520, y: 246 }, { x: 1430, y: 248 }, { x: 2185, y: 220 }, { x: 3680, y: 206 }
+          ]
+        },
+        {
+          name: "1-2",
+          theme: "night",
+          width: 5400,
+          hazards: [
+            { x: 840, y: 204, w: 38, h: 26, type: "bat" }, { x: 1710, y: 360, w: 34, h: 30, type: "spike" },
+            { x: 2288, y: 248, w: 34, h: 30, type: "spike" }, { x: 3050, y: 344, w: 52, h: 44, type: "enemy" },
+            { x: 3820, y: 236, w: 38, h: 26, type: "bat" }, { x: 4188, y: 358, w: 44, h: 32, type: "enemy" },
+            { x: 4760, y: 242, w: 34, h: 30, type: "spike" }
+          ],
+          coins: [
+            { x: 690, y: 212 }, { x: 2120, y: 214 }, { x: 3520, y: 278 }, { x: 5120, y: 322 }
+          ]
+        },
+        {
+          name: "1-3",
+          theme: "cave",
+          width: 6500,
+          hazards: [
+            { x: 1220, y: 358, w: 44, h: 32, type: "enemy" }, { x: 1840, y: 288, w: 34, h: 30, type: "crystal" },
+            { x: 2630, y: 358, w: 44, h: 32, type: "enemy" }, { x: 3480, y: 360, w: 34, h: 30, type: "crystal" },
+            { x: 4440, y: 288, w: 34, h: 30, type: "crystal" }, { x: 5520, y: 282, w: 34, h: 30, type: "crystal" },
+            { x: 6320, y: 358, w: 44, h: 32, type: "enemy" }
+          ],
+          coins: [
+            { x: 980, y: 280 }, { x: 2900, y: 206 }, { x: 4720, y: 232 }, { x: 6260, y: 278 }
+          ]
+        },
+        {
+          name: "1-4",
+          theme: "lava",
+          width: 7600,
+          hazards: [
+            { x: 686, y: 360, w: 34, h: 30, type: "fire" }, { x: 1710, y: 360, w: 34, h: 30, type: "fire" },
+            { x: 2240, y: 248, w: 34, h: 30, type: "fire" }, { x: 3158, y: 394, w: 132, h: 70, type: "lava" },
+            { x: 4188, y: 358, w: 44, h: 32, type: "enemy" }, { x: 4808, y: 394, w: 184, h: 70, type: "lava" },
+            { x: 5520, y: 282, w: 34, h: 30, type: "fire" }, { x: 5790, y: 238, w: 34, h: 30, type: "fire" },
+            { x: 6320, y: 358, w: 44, h: 32, type: "enemy" }, { x: 6828, y: 394, w: 164, h: 70, type: "lava" },
+            { x: 7240, y: 358, w: 44, h: 32, type: "enemy" }
+          ],
+          coins: [
+            { x: 1260, y: 246 }, { x: 3820, y: 236 }, { x: 5720, y: 230 }, { x: 7160, y: 280 }
+          ]
+        }
+      ];
+
+      const themes = {
+        day: {
+          sky: ["#5f9df7", "#7cb4ff", "#a7d7ff"],
+          tile: "#c85324",
+          tileStroke: "#6d2d18",
+          tileHighlight: "#ffae63",
+          block: "#bd5526",
+          blockStroke: "#07111f",
+          accent: "#ed2035"
+        },
+        night: {
+          sky: ["#0b1538", "#182c62", "#314f8d"],
+          tile: "#35466f",
+          tileStroke: "#111a35",
+          tileHighlight: "#7da7ff",
+          block: "#2b3b65",
+          blockStroke: "#07111f",
+          accent: "#7da7ff"
+        },
+        cave: {
+          sky: ["#100f16", "#211b2a", "#322640"],
+          tile: "#5f5665",
+          tileStroke: "#201b24",
+          tileHighlight: "#a99ab4",
+          block: "#4f4657",
+          blockStroke: "#0d0b10",
+          accent: "#58d6ff"
+        },
+        lava: {
+          sky: ["#220a10", "#5b1720", "#2a1016"],
+          tile: "#3a2b2b",
+          tileStroke: "#12090a",
+          tileHighlight: "#ff7a24",
+          block: "#513535",
+          blockStroke: "#12090a",
+          accent: "#ff8a18"
+        }
+      };
+
+      function trimRects(rects, width) {
+        return rects
+          .filter((rect) => rect.x < width - 80)
+          .map((rect) => ({ ...rect, w: Math.min(rect.w, Math.max(0, width - rect.x)) }))
+          .filter((rect) => rect.w > 0);
+      }
+
+      function makeLevel(index) {
+        const variant = levelVariants[index];
+        return {
+          ...baseLevel,
+          width: variant.width,
+          name: variant.name,
+          theme: variant.theme,
+          platforms: trimRects(baseLevel.platforms, variant.width),
+          blocks: baseLevel.blocks.filter((block) => block.x < variant.width - 120),
+          hazards: variant.hazards,
+          coins: variant.coins.map((coin, coinIndex) => ({ ...coin, token: String(coinIndex + 1), index: coinIndex, r: 24, collected: false }))
+        };
+      }
+
+      let level = makeLevel(0);
+
       const benefits = [
-        { token: "1", title: "Precios de mayoreo", copy: "Descuentos exclusivos en toda la tienda.", x: 620, y: 332 },
-        { token: "2", title: "Acceso anticipado", copy: "Ofertas personalizadas, lanzamientos y oportunidades antes que el publico general.", x: 2185, y: 220 },
-        { token: "3", title: "Soporte especializado", copy: "Asesoria para armar, reparar o potenciar una PC con expertos de Zegucom.", x: 4320, y: 332 },
-        { token: "4", title: "Eventos y recompensas", copy: "Subastas, actividades exclusivas y alianzas pensadas para la comunidad gamer.", x: 6655, y: 218 }
+        { token: "1", title: "Precios de mayoreo", copy: "Ahorros desde la primera pieza para comprar mejor tu siguiente build." },
+        { token: "2", title: "Acceso anticipado", copy: "Ofertas personalizadas, lanzamientos y oportunidades antes que el publico general." },
+        { token: "3", title: "Soporte especializado", copy: "Asesoria para armar, reparar o potenciar una PC con expertos de Zegucom." },
+        { token: "4", title: "Eventos y recompensas", copy: "Subastas, actividades exclusivas y alianzas pensadas para la comunidad gamer." }
       ];
 
       const keys = { left: false, right: false };
       const state = {
         score: 0,
+        currentLevel: 0,
         frame: 0,
         cameraX: 0,
         paused: false,
         complete: false,
         won: false,
         player: { x: level.startX, y: level.startY, w: 56, h: 74, vx: 0, vy: 0, onGround: false, facing: 1 },
-        coins: benefits.map((benefit, index) => ({ ...benefit, index, r: 24, collected: false })),
+        coins: level.coins.map((coin) => ({ ...coin })),
         sparks: [],
         popup: null,
         popupButton: { x: 0, y: 0, w: 0, h: 0 },
@@ -2066,6 +2189,22 @@ El área de soporte se encuentra lista para potenciar tu experiencia gamer, ayud
       }
 
       function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+
+      function updateScore() {
+        scoreEl.textContent = `${state.score}/${state.coins.length}`;
+      }
+
+      function loadLevel(index) {
+        state.currentLevel = clamp(index, 0, levelVariants.length - 1);
+        level = makeLevel(state.currentLevel);
+        state.score = 0;
+        state.complete = false;
+        state.won = false;
+        state.coins = level.coins.map((coin) => ({ ...coin }));
+        state.sparks = [];
+        updateScore();
+        respawn(false);
+      }
 
       function triggerShake(strength, frames) {
         state.shake.strength = Math.max(state.shake.strength, strength);
@@ -2157,10 +2296,19 @@ El área de soporte se encuentra lista para potenciar tu experiencia gamer, ayud
       function closePopup() {
         if (!state.popup) return;
         playSound("button");
-        const kind = state.popup.kind;
+        const popup = state.popup;
+        const kind = popup.kind;
         state.popup = null;
         state.paused = false;
         if (kind === "death") respawn(true);
+        if (kind === "benefit") {
+          if (popup.nextLevel < levelVariants.length) loadLevel(popup.nextLevel);
+          else state.paused = false;
+        }
+        if (kind === "need-coins") {
+          state.player.x = Math.max(0, level.width - 360);
+          state.cameraX = clamp(state.player.x - 310, 0, level.width - 960);
+        }
       }
 
       function updateFullscreenButton() {
@@ -2204,10 +2352,18 @@ El área de soporte se encuentra lista para potenciar tu experiencia gamer, ayud
         if (p.onGround && !state.paused) { p.vy = -15.2; p.onGround = false; playSound("jump"); }
       }
 
-      function showBenefit(index) {
-        const benefit = benefits[index];
-        benefitCards[index]?.classList.add("is-unlocked");
-        state.popup = { kind: "benefit", token: benefit.token, title: benefit.title, copy: benefit.copy, button: state.score >= benefits.length ? "Continuar" : "Cerrar" };
+      function showBenefit() {
+        const benefit = benefits[state.currentLevel];
+        benefitCards[state.currentLevel]?.classList.add("is-unlocked");
+        const hasNextLevel = state.currentLevel < levelVariants.length - 1;
+        state.popup = {
+          kind: "benefit",
+          token: benefit.token,
+          title: benefit.title,
+          copy: benefit.copy,
+          button: hasNextLevel ? "Sig. nivel" : "Finalizar",
+          nextLevel: state.currentLevel + 1
+        };
         state.paused = true;
       }
 
@@ -2243,51 +2399,105 @@ El área de soporte se encuentra lista para potenciar tu experiencia gamer, ayud
       function drawBackground() {
         const width = 960;
         const height = level.height;
+        const theme = themes[level.theme] || themes.day;
         const sky = ctx.createLinearGradient(0, 0, 0, height);
-        sky.addColorStop(0, "#5f9df7"); sky.addColorStop(.65, "#7cb4ff"); sky.addColorStop(1, "#a7d7ff");
+        sky.addColorStop(0, theme.sky[0]); sky.addColorStop(.62, theme.sky[1]); sky.addColorStop(1, theme.sky[2]);
         ctx.fillStyle = sky; ctx.fillRect(0, 0, width, height);
         function cloud(x, y, scale) {
           ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.fillStyle = "#fff"; ctx.strokeStyle = "#07111f"; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(0, 18, 18, 0, Math.PI*2); ctx.arc(24, 8, 24, 0, Math.PI*2); ctx.arc(52, 18, 19, 0, Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillRect(-8, 16, 72, 24); ctx.restore();
         }
-        for (let i = 0; i < 14; i += 1) cloud((i*330 - state.cameraX*.16) % (width+250) - 120, 44 + (i%3)*40, .62 + (i%2)*.16);
-        for (let i = 0; i < 16; i += 1) {
-          const x = i*300 - state.cameraX*.3;
-          ctx.fillStyle = i%2 ? "#44ad40" : "#2e9e3f"; ctx.beginPath(); ctx.arc(x + 80, 388, 88, Math.PI, 0); ctx.fill();
-          ctx.fillStyle = "#07111f"; ctx.fillRect(x + 46, 338, 10, 10); ctx.fillRect(x + 112, 322, 10, 10);
+        if (level.theme === "night") {
+          ctx.fillStyle = "rgba(255,255,255,.88)";
+          for (let i = 0; i < 70; i += 1) {
+            const x = (i * 137 - state.cameraX * .08) % (width + 80) - 40;
+            const y = 22 + (i * 53) % 170;
+            ctx.fillRect(x, y, i % 4 === 0 ? 3 : 2, i % 5 === 0 ? 3 : 2);
+          }
+          ctx.fillStyle = "#f6f0cc"; ctx.beginPath(); ctx.arc(820 - state.cameraX * .04, 82, 34, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = theme.sky[0]; ctx.beginPath(); ctx.arc(805 - state.cameraX * .04, 72, 34, 0, Math.PI * 2); ctx.fill();
+          for (let i = 0; i < 10; i += 1) cloud((i*380 - state.cameraX*.12) % (width+250) - 120, 70 + (i%3)*38, .48 + (i%2)*.12);
+        } else if (level.theme === "cave") {
+          ctx.fillStyle = "rgba(0,0,0,.18)";
+          for (let i = 0; i < 18; i += 1) {
+            const x = (i * 220 - state.cameraX * .18) % (width + 180) - 80;
+            const h = 48 + (i % 4) * 24;
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 32, h); ctx.lineTo(x + 72, 0); ctx.closePath(); ctx.fill();
+          }
+          for (let i = 0; i < 12; i += 1) {
+            const x = (i * 300 - state.cameraX * .22) % (width + 200) - 100;
+            ctx.fillStyle = i % 2 ? "rgba(88,214,255,.16)" : "rgba(255,255,255,.08)";
+            ctx.beginPath(); ctx.arc(x + 80, 340, 86, Math.PI, 0); ctx.fill();
+          }
+        } else if (level.theme === "lava") {
+          for (let i = 0; i < 18; i += 1) {
+            const x = (i * 210 - state.cameraX * .18) % (width + 180) - 90;
+            ctx.fillStyle = i % 2 ? "rgba(0,0,0,.34)" : "rgba(255,100,24,.12)";
+            ctx.beginPath(); ctx.moveTo(x, 390); ctx.lineTo(x + 90, 180 + (i % 4) * 28); ctx.lineTo(x + 180, 390); ctx.closePath(); ctx.fill();
+          }
+          ctx.fillStyle = "#ff5a1f"; ctx.fillRect(0, 430, width, 50);
+          ctx.fillStyle = "rgba(255,214,74,.70)";
+          for (let i = 0; i < 24; i += 1) ctx.fillRect((i * 96 - state.cameraX * .45) % (width + 80) - 40, 438 + (i % 3) * 10, 42, 5);
+        } else {
+          for (let i = 0; i < 14; i += 1) cloud((i*330 - state.cameraX*.16) % (width+250) - 120, 44 + (i%3)*40, .62 + (i%2)*.16);
+          for (let i = 0; i < 16; i += 1) {
+            const x = i*300 - state.cameraX*.3;
+            ctx.fillStyle = i%2 ? "#44ad40" : "#2e9e3f"; ctx.beginPath(); ctx.arc(x + 80, 388, 88, Math.PI, 0); ctx.fill();
+            ctx.fillStyle = "#07111f"; ctx.fillRect(x + 46, 338, 10, 10); ctx.fillRect(x + 112, 322, 10, 10);
+          }
         }
-        ctx.fillStyle = "rgba(7,17,31,.22)"; ctx.font = "900 13px system-ui"; ctx.fillText("META CLUB ZG", level.width - 178 - state.cameraX, 248);
+        ctx.fillStyle = level.theme === "day" ? "rgba(7,17,31,.22)" : "rgba(255,255,255,.22)";
+        ctx.font = "900 13px system-ui"; ctx.fillText("META CLUB ZG", level.width - 178 - state.cameraX, 248);
       }
 
       function drawBlock(x, y) {
-        ctx.fillStyle = "#bd5526"; ctx.fillRect(x, y, 32, 32);
-        ctx.strokeStyle = "#07111f"; ctx.lineWidth = 3; ctx.strokeRect(x, y, 32, 32);
-        ctx.strokeStyle = "#7b2f17"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y+16); ctx.lineTo(x+32, y+16); ctx.moveTo(x+16, y); ctx.lineTo(x+16, y+16); ctx.moveTo(x+8, y+16); ctx.lineTo(x+8, y+32); ctx.moveTo(x+24, y+16); ctx.lineTo(x+24, y+32); ctx.stroke();
-        ctx.fillStyle = "#ffae63"; ctx.fillRect(x + 5, y + 5, 12, 4);
+        const theme = themes[level.theme] || themes.day;
+        ctx.fillStyle = theme.block; ctx.fillRect(x, y, 32, 32);
+        ctx.strokeStyle = theme.blockStroke; ctx.lineWidth = 3; ctx.strokeRect(x, y, 32, 32);
+        ctx.strokeStyle = theme.tileStroke; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y+16); ctx.lineTo(x+32, y+16); ctx.moveTo(x+16, y); ctx.lineTo(x+16, y+16); ctx.moveTo(x+8, y+16); ctx.lineTo(x+8, y+32); ctx.moveTo(x+24, y+16); ctx.lineTo(x+24, y+32); ctx.stroke();
+        ctx.fillStyle = theme.tileHighlight; ctx.fillRect(x + 5, y + 5, 12, 4);
       }
 
       function drawPlatforms() {
+        const theme = themes[level.theme] || themes.day;
         for (const platform of level.platforms) {
           const x = platform.x - state.cameraX;
           for (let tileX = x; tileX < x + platform.w; tileX += 32) {
             for (let tileY = platform.y; tileY < platform.y + platform.h; tileY += 32) {
-              ctx.fillStyle = "#c85324"; ctx.fillRect(tileX, tileY, 32, 32);
-              ctx.strokeStyle = "#6d2d18"; ctx.lineWidth = 2; ctx.strokeRect(tileX, tileY, 32, 32);
-              ctx.fillStyle = "#ffae63"; ctx.fillRect(tileX + 5, tileY + 5, 15, 5);
+              ctx.fillStyle = theme.tile; ctx.fillRect(tileX, tileY, 32, 32);
+              ctx.strokeStyle = theme.tileStroke; ctx.lineWidth = 2; ctx.strokeRect(tileX, tileY, 32, 32);
+              ctx.fillStyle = theme.tileHighlight; ctx.fillRect(tileX + 5, tileY + 5, 15, 5);
+              if (level.theme === "cave" && tileY === platform.y) { ctx.fillStyle = "rgba(88,214,255,.20)"; ctx.fillRect(tileX + 20, tileY + 9, 6, 10); }
+              if (level.theme === "lava" && tileY === platform.y) { ctx.fillStyle = "rgba(255,90,31,.50)"; ctx.fillRect(tileX + 3, tileY + 26, 20, 4); }
             }
           }
         }
         for (const block of level.blocks) drawBlock(block.x - state.cameraX, block.y);
-        ctx.fillStyle = "#ed2035"; ctx.fillRect(level.width - 88 - state.cameraX, 285, 12, 105);
+        ctx.fillStyle = theme.accent; ctx.fillRect(level.width - 88 - state.cameraX, 285, 12, 105);
         ctx.fillStyle = "#f7fbff"; ctx.fillRect(level.width - 76 - state.cameraX, 292, 52, 34);
-        ctx.fillStyle = "#ed2035"; ctx.font = "900 14px system-ui"; ctx.fillText("ZG", level.width - 61 - state.cameraX, 315);
+        ctx.fillStyle = theme.accent; ctx.font = "900 14px system-ui"; ctx.fillText("ZG", level.width - 61 - state.cameraX, 315);
       }
 
       function drawHazards() {
         for (const hazard of level.hazards) {
           const x = hazard.x - state.cameraX;
-          if (hazard.type === "spike") {
-            ctx.fillStyle = "#263142"; ctx.beginPath(); ctx.moveTo(x, hazard.y + hazard.h); ctx.lineTo(x + hazard.w/2, hazard.y); ctx.lineTo(x + hazard.w, hazard.y + hazard.h); ctx.closePath(); ctx.fill();
+          if (hazard.type === "spike" || hazard.type === "crystal" || hazard.type === "fire") {
+            ctx.fillStyle = hazard.type === "crystal" ? "#1e4254" : hazard.type === "fire" ? "#5b1514" : "#263142";
+            ctx.beginPath(); ctx.moveTo(x, hazard.y + hazard.h); ctx.lineTo(x + hazard.w/2, hazard.y); ctx.lineTo(x + hazard.w, hazard.y + hazard.h); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = hazard.type === "crystal" ? "#58d6ff" : hazard.type === "fire" ? "#ff8a18" : "#f7fbff";
+            ctx.beginPath(); ctx.moveTo(x + 8, hazard.y + hazard.h - 4); ctx.lineTo(x + hazard.w/2, hazard.y + 6); ctx.lineTo(x + hazard.w - 8, hazard.y + hazard.h - 4); ctx.closePath(); ctx.fill();
+          } else if (hazard.type === "lava") {
+            ctx.fillStyle = "#ff4a1f"; ctx.fillRect(x, hazard.y, hazard.w, hazard.h);
+            ctx.fillStyle = "#ffd64a";
+            for (let i = 0; i < hazard.w; i += 34) {
+              ctx.beginPath(); ctx.arc(x + i + 12, hazard.y + 10 + Math.sin(state.frame*.12 + i)*4, 10, 0, Math.PI*2); ctx.fill();
+            }
+          } else if (hazard.type === "bat") {
+            const flap = Math.sin(state.frame*.25 + hazard.x) * 8;
+            ctx.fillStyle = "#07111f";
+            ctx.beginPath(); ctx.arc(x + hazard.w/2, hazard.y + hazard.h/2, 10, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(x + hazard.w/2, hazard.y + 12); ctx.lineTo(x, hazard.y + 8 + flap); ctx.lineTo(x + 8, hazard.y + 24); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(x + hazard.w/2, hazard.y + 12); ctx.lineTo(x + hazard.w, hazard.y + 8 - flap); ctx.lineTo(x + hazard.w - 8, hazard.y + 24); ctx.closePath(); ctx.fill();
             ctx.fillStyle = "#f7fbff"; ctx.beginPath(); ctx.moveTo(x + 8, hazard.y + hazard.h - 4); ctx.lineTo(x + hazard.w/2, hazard.y + 6); ctx.lineTo(x + hazard.w - 8, hazard.y + hazard.h - 4); ctx.closePath(); ctx.fill();
           } else {
             const bob = Math.sin(state.frame*.12 + hazard.x) * 3;
@@ -2300,12 +2510,11 @@ El área de soporte se encuentra lista para potenciar tu experiencia gamer, ayud
 
       function resetRunProgress() {
         state.score = 0;
-        scoreEl.textContent = "0/4";
         state.complete = false;
         state.won = false;
-        state.coins = benefits.map((benefit, index) => ({ ...benefit, index, r: 24, collected: false }));
+        state.coins = level.coins.map((coin) => ({ ...coin }));
         state.sparks = [];
-        benefitCards.forEach((card) => card.classList.remove("is-unlocked"));
+        updateScore();
       }
 
       function respawn(resetProgress = false) {
@@ -2336,12 +2545,11 @@ El área de soporte se encuentra lista para potenciar tu experiencia gamer, ayud
       }
 
       function collectCoin(coin) {
-        coin.collected = true; state.score += 1; scoreEl.textContent = `${state.score}/4`;
+        coin.collected = true; state.score += 1; updateScore();
         for (let i = 0; i < 18; i += 1) state.sparks.push({ x: coin.x, y: coin.y, vx: (Math.random()-.5)*6, vy: (Math.random()-.85)*6, life: 34 });
         triggerShake(10, 16);
         playSound("coin");
-        if (state.score >= benefits.length) state.complete = true;
-        showBenefit(coin.index);
+        if (state.score >= state.coins.length) state.complete = true;
       }
 
       function update() {
@@ -2376,7 +2584,24 @@ El área de soporte se encuentra lista para potenciar tu experiencia gamer, ayud
         if (p.y > level.height + 80) { die(); return; }
         const hitbox = playerHitbox(); for (const hazard of level.hazards) if (rectsOverlap(hitbox, hazard)) { die(); return; }
         for (const coin of state.coins) { if (!coin.collected && Math.hypot(coin.x - (p.x + p.w*.5), coin.y - (p.y + p.h*.45)) < coin.r + 30) { collectCoin(coin); return; } }
-        if (state.complete && !state.won && p.x > level.width - 185) { state.won = true; triggerShake(12, 22); playSound("win"); state.popup = { kind: "win", token: "ZG", title: "Nivel completo", copy: "Desbloqueaste los beneficios clave del Club Zegucom.", button: "Cerrar" }; state.paused = true; }
+        if (p.x > level.width - 185 && !state.won) {
+          if (state.complete) {
+            state.won = true;
+            triggerShake(12, 22);
+            playSound("win");
+            showBenefit();
+          } else {
+            state.popup = {
+              kind: "need-coins",
+              token: "ZG",
+              title: "Te faltan monedas",
+              copy: `Recolecta las ${state.coins.length} monedas de este nivel para desbloquear el beneficio.`,
+              button: "Seguir"
+            };
+            state.paused = true;
+          }
+          return;
+        }
         state.sparks = state.sparks.filter((spark) => { spark.x += spark.vx; spark.y += spark.vy; spark.vy += .15; spark.life -= 1; return spark.life > 0; });
         state.cameraX = clamp(p.x - 310, 0, level.width - 960);
       }
@@ -2389,35 +2614,42 @@ El área de soporte se encuentra lista para potenciar tu experiencia gamer, ayud
         ctx.fillStyle = popup.kind === "death" ? "rgba(237,32,53,.10)" : "rgba(40, 120, 255, .16)";
         ctx.fillRect(0, 0, 960, level.height);
 
-        const cssScale = Math.max(.32, canvas.getBoundingClientRect().width / 960);
+        const cssScale = Math.max(.30, canvas.getBoundingClientRect().width / 960);
         const fontFor = (cssPx, min, max) => clamp(cssPx / cssScale, min, max);
-        const labelSize = fontFor(15, 16, 30);
-        const titleSize = fontFor(popup.kind === "death" ? 34 : 30, 34, 66);
-        const copySize = fontFor(17, 18, 38);
-        const buttonFont = fontFor(15, 16, 30);
-        const lineHeight = copySize * 1.36;
-        const maxTextWidth = 760;
+        const labelSize = fontFor(18, 22, 38);
+        const titleSize = fontFor(popup.kind === "death" ? 42 : 38, 38, 76);
+        const copySize = fontFor(20, 22, 42);
+        const buttonFont = fontFor(18, 20, 34);
+        const lineHeight = copySize * 1.34;
+        const maxTextWidth = 820;
+        const labelText = popup.kind === "death"
+          ? "HAS MUERTO"
+          : popup.kind === "need-coins"
+            ? "NIVEL INCOMPLETO"
+            : `BENEFICIO 0${popup.token} / NIVEL ${state.currentLevel + 1} COMPLETO`;
 
         ctx.textAlign = "center";
         ctx.textBaseline = "alphabetic";
         ctx.fillStyle = popup.kind === "death" ? "#ff4b55" : "#57a8ff";
         ctx.font = `1000 ${labelSize}px system-ui`;
-        ctx.fillText(popup.kind === "death" ? "HAZ MUERTO" : `DESBLOQUEASTE EL BENEFICIO #${popup.token}`, 480, 96);
+        ctx.fillText(labelText, 480, 88);
 
         ctx.fillStyle = "#f7fbff";
         ctx.font = `1000 ${titleSize}px system-ui`;
-        wrapText(popup.title, maxTextWidth, ctx.font).slice(0, 2).forEach((line, index) => ctx.fillText(line, 480, 154 + index * (titleSize * 1.08)));
+        const titleLines = wrapText(popup.title, maxTextWidth, ctx.font).slice(0, 2);
+        const titleStartY = 152;
+        titleLines.forEach((line, index) => ctx.fillText(line, 480, titleStartY + index * (titleSize * 1.08)));
 
         const copyFont = `850 ${copySize}px system-ui`;
         ctx.fillStyle = "#d7e6f4";
         ctx.font = copyFont;
         const copyLines = wrapText(popup.copy, maxTextWidth, copyFont).slice(0, 4);
-        const copyStartY = popup.title.length > 24 ? 230 : 218;
+        const copyStartY = titleStartY + Math.max(1, titleLines.length) * (titleSize * 1.08) + 44;
         copyLines.forEach((line, index) => ctx.fillText(line, 480, copyStartY + index * lineHeight));
 
-        const buttonW = clamp(210 / cssScale, 210, 320);
-        const buttonH = clamp(48 / cssScale, 44, 70);
-        const buttonY = Math.min(390, copyStartY + copyLines.length * lineHeight + 38);
+        const buttonW = clamp(230 / cssScale, 230, 360);
+        const buttonH = clamp(54 / cssScale, 54, 76);
+        const buttonY = Math.min(394, copyStartY + copyLines.length * lineHeight + 36);
         state.popupButton = { x: 480 - buttonW / 2, y: buttonY, w: buttonW, h: buttonH };
         ctx.fillStyle = popup.kind === "death" ? "#ed2035" : "#2951ff";
         ctx.beginPath(); ctx.roundRect(state.popupButton.x, state.popupButton.y, state.popupButton.w, state.popupButton.h, 8); ctx.fill();
@@ -2434,8 +2666,8 @@ El área de soporte se encuentra lista para potenciar tu experiencia gamer, ayud
           ctx.fillStyle = "#f7fbff"; ctx.font = "1000 10px system-ui"; ctx.textAlign = "left"; ctx.fillText(label, x + 12, 32);
           ctx.fillStyle = "#ffd45f"; ctx.font = "1000 17px system-ui"; ctx.fillText(value, x + 12, 52);
         };
-        panel(18, 132, "MONEDAS", `${state.score}/4`);
-        panel(418, 124, "MUNDO", "1-1");
+        panel(18, 132, "MONEDAS", `${state.score}/${state.coins.length}`);
+        panel(418, 124, "MUNDO", level.name);
         panel(794, 130, "PASOS", `${Math.max(0, Math.round((level.width - state.player.x) / 120))}`);
       }
 
