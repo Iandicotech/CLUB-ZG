@@ -699,6 +699,15 @@
       overflow: hidden;
       background: #111;
       touch-action: none;
+      overscroll-behavior: contain;
+    }
+
+    .game-viewport,
+    .game-viewport * {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .game-viewport canvas {
@@ -778,6 +787,9 @@
       font-weight: 1000;
       font-size: 20px;
       touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
       box-shadow: 0 10px 24px rgba(0,0,0,.28);
     }
 
@@ -2452,6 +2464,9 @@ El área de soporte se encuentra lista para potenciar tu experiencia gamer, ayud
         if (event.code === "ArrowRight" || event.code === "KeyD") { event.preventDefault(); keys.right = true; }
       });
       window.addEventListener("keyup", (event) => { if (event.code === "ArrowLeft" || event.code === "KeyA") keys.left = false; if (event.code === "ArrowRight" || event.code === "KeyD") keys.right = false; });
+      ["contextmenu", "selectstart", "dragstart"].forEach((eventName) => {
+        gameViewport.addEventListener(eventName, (event) => event.preventDefault());
+      });
       document.querySelectorAll("[data-control]").forEach((button) => {
         const control = button.dataset.control;
         const release = () => { if (control === "left") keys.left = false; if (control === "right") keys.right = false; };
